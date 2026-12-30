@@ -1,5 +1,5 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
+﻿<!DOCTYPE html>
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,7 +10,13 @@
       --fg: #1c1c1e;
       --muted: #6e6e73;
       --line: rgba(28, 28, 30, 0.14);
+      --line-soft: rgba(28, 28, 30, 0.09);
+      --surface-hover: rgba(28, 28, 30, 0.03);
       --link-hover: #000000;
+      --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia,
+                    "Songti SC", "Noto Serif SC", "Source Han Serif SC", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                   "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -19,6 +25,8 @@
         --fg: #f2f1ed;
         --muted: #9a9aa0;
         --line: rgba(242, 241, 237, 0.16);
+        --line-soft: rgba(242, 241, 237, 0.1);
+        --surface-hover: rgba(242, 241, 237, 0.04);
         --link-hover: #ffffff;
       }
     }
@@ -29,19 +37,16 @@
       padding: 0;
     }
 
-    html, body {
-      height: 100%;
-    }
-
     body {
+      min-height: 100vh;
+      min-height: 100dvh;
       background-color: var(--bg);
       color: var(--fg);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 2rem;
-      font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia,
-                   "Songti SC", "Noto Serif SC", "Source Han Serif SC", serif;
+      padding: 3rem 1.5rem;
+      font-family: var(--font-serif);
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
     }
@@ -84,22 +89,32 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-wrap: wrap;
       gap: 2.2rem;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-                   "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-family: var(--font-sans);
       font-size: 0.95rem;
       letter-spacing: 0.06em;
     }
 
-    nav a {
+    nav a,
+    .nav-toggle {
       position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
       color: var(--muted);
       text-decoration: none;
       padding: 0.25rem 0;
+      background: none;
+      border: 0;
+      font: inherit;
+      letter-spacing: inherit;
+      cursor: pointer;
       transition: color 0.25s ease;
     }
 
-    nav a::after {
+    nav a::after,
+    .nav-toggle::after {
       content: "";
       position: absolute;
       left: 0;
@@ -113,14 +128,122 @@
     }
 
     nav a:hover,
-    nav a:focus-visible {
+    nav a:focus-visible,
+    .nav-toggle:hover,
+    .nav-toggle:focus-visible,
+    .nav-toggle[aria-expanded="true"] {
       color: var(--link-hover);
       outline: none;
     }
 
     nav a:hover::after,
-    nav a:focus-visible::after {
+    nav a:focus-visible::after,
+    .nav-toggle:hover::after,
+    .nav-toggle:focus-visible::after,
+    .nav-toggle[aria-expanded="true"]::after {
       transform: scaleX(1);
+    }
+
+    .nav-chevron {
+      width: 0.7rem;
+      height: 0.7rem;
+      opacity: 0.65;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .nav-toggle:hover .nav-chevron,
+    .nav-toggle[aria-expanded="true"] .nav-chevron {
+      opacity: 1;
+    }
+
+    .nav-toggle[aria-expanded="true"] .nav-chevron {
+      transform: rotate(180deg);
+    }
+
+    .apps-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      margin: 0 auto;
+      max-width: 420px;
+      visibility: hidden;
+      transition: grid-template-rows 0.35s ease, opacity 0.28s ease, margin-top 0.35s ease, visibility 0s linear 0.35s;
+    }
+
+    .apps-panel.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 2.2rem;
+      visibility: visible;
+      transition: grid-template-rows 0.35s ease, opacity 0.3s ease 0.05s, margin-top 0.35s ease, visibility 0s;
+    }
+
+    .apps-panel-inner {
+      overflow: hidden;
+      text-align: left;
+      font-family: var(--font-sans);
+    }
+
+    .apps-list {
+      list-style: none;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .app-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 0.75rem;
+      border-bottom: 1px solid var(--line-soft);
+      text-decoration: none;
+      color: inherit;
+      transition: background-color 0.25s ease;
+    }
+
+    .app-link:hover,
+    .app-link:focus-visible {
+      background-color: var(--surface-hover);
+      outline: none;
+    }
+
+    .app-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      min-width: 0;
+    }
+
+    .app-name {
+      font-size: 0.93rem;
+      font-weight: 500;
+      letter-spacing: 0.015em;
+      color: var(--fg);
+      transition: color 0.25s ease;
+    }
+
+    .app-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .app-arrow {
+      font-size: 0.9rem;
+      color: var(--muted);
+      flex-shrink: 0;
+      transition: transform 0.25s ease, color 0.25s ease;
+    }
+
+    .app-link:hover .app-name,
+    .app-link:focus-visible .app-name {
+      color: var(--link-hover);
+    }
+
+    .app-link:hover .app-arrow,
+    .app-link:focus-visible .app-arrow {
+      color: var(--link-hover);
+      transform: translateX(3px);
     }
 
     @keyframes fadeIn {
@@ -134,12 +257,26 @@
       }
     }
 
+    @media (max-width: 480px) {
+      nav {
+        gap: 1.5rem;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       main {
         animation: none;
       }
       nav a,
-      nav a::after {
+      nav a::after,
+      .nav-toggle,
+      .nav-toggle::after,
+      .nav-chevron,
+      .apps-panel,
+      .apps-panel.is-open,
+      .app-link,
+      .app-name,
+      .app-arrow {
         transition: none;
       }
     }
@@ -149,14 +286,65 @@
   <main>
     <blockquote>
       <p class="motto-en">Deeds are shaped by thought.</p>
-      <p class="motto-zh">行成于思</p>
+      <p class="motto-zh" lang="zh-CN">行成于思</p>
     </blockquote>
     <div class="divider" aria-hidden="true"></div>
     <nav aria-label="Links">
       <a href="https://www.scjiang.com/" target="_blank" rel="noopener noreferrer">Blog</a>
       <a href="https://photos.scjiang.com/" target="_blank" rel="noopener noreferrer">Photos</a>
       <a href="https://github.com/SCJiang" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <button type="button" class="nav-toggle" id="apps-toggle" aria-expanded="false" aria-controls="apps-panel">
+        <span>Apps</span>
+        <svg class="nav-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.5 4.5 6 8l3.5-3.5" />
+        </svg>
+      </button>
     </nav>
+    <section class="apps-panel" id="apps-panel" aria-label="Apps" inert>
+      <div class="apps-panel-inner">
+        <ul class="apps-list">
+          <!-- Add a new GitHub Pages app by duplicating an <li> item below -->
+          <li>
+            <a class="app-link" href="https://sc.ci/holiday-flight-tracker/">
+              <span class="app-info">
+                <span class="app-name">Holiday Flight Tracker</span>
+                <span class="app-desc">Holiday airfare dashboard</span>
+              </span>
+              <span class="app-arrow" aria-hidden="true">&#8594;</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
   </main>
+  <script>
+    (function () {
+      var toggle = document.getElementById("apps-toggle");
+      var panel = document.getElementById("apps-panel");
+      if (!toggle || !panel) return;
+
+      function setOpen(open) {
+        toggle.setAttribute("aria-expanded", String(open));
+        panel.classList.toggle("is-open", open);
+        panel.inert = !open;
+      }
+
+      toggle.addEventListener("click", function () {
+        var expanded = toggle.getAttribute("aria-expanded") === "true";
+        setOpen(!expanded);
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+          setOpen(false);
+          toggle.focus();
+        }
+      });
+
+      if (window.location.hash === "#apps") {
+        setOpen(true);
+      }
+    })();
+  </script>
 </body>
 </html>
